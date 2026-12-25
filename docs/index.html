@@ -330,21 +330,64 @@
         dt.setDate(dt.getDate() + days);
         return dt;
       }
+      function parseAnyDateClient(val) {
+        if (!val) return null;
+        if (val instanceof Date) return isNaN(val.getTime()) ? null : val;
+        const s = String(val).trim();
+        if (!s) return null;
+        const m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
+        if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0));
+        const cleaned = s.replace(/\s*\([^)]*\)\s*$/, '').trim();
+        const d = new Date(cleaned);
+        return isNaN(d.getTime()) ? null : d;
+      }
+      function formatTaipeiDate(d, withTime) {
+        try {
+          const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'Asia/Taipei',
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            ...(withTime ? { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' } : {})
+          }).formatToParts(d);
+          const get = t => (parts.find(p => p.type === t) || {}).value || '00';
+          const base = `${get('year')}-${get('month')}-${get('day')}`;
+          return withTime ? `${base} ${get('hour')}:${get('minute')}:${get('second')}` : base;
+        } catch (e) {
+          return withTime ? formatDateTime(d) : formatDate(d);
+        }
+      }
+      function normalizeDateClient(val) {
+        if (!val) return '';
+        const s = String(val).trim();
+        const m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:\s|$)/);
+        if (m) return `${m[1]}-${pad2(m[2])}-${pad2(m[3])}`;
+        const d = parseAnyDateClient(s);
+        return d ? formatTaipeiDate(d, false) : s;
+      }
+      function normalizeDateTimeClient(val) {
+        if (!val) return '';
+        const s = String(val).trim();
+        const m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
+        if (m) {
+          const base = `${m[1]}-${pad2(m[2])}-${pad2(m[3])}`;
+          return m[4] !== undefined ? `${base} ${pad2(m[4])}:${pad2(m[5])}:${pad2(m[6] || 0)}` : base;
+        }
+        const d = parseAnyDateClient(s);
+        return d ? formatTaipeiDate(d, true) : s;
+      }
       function calcOverdueDays(dueDateStr, status) {
         if (status !== '借出中' || !dueDateStr) return 0;
         const today = new Date();
         const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-        const parts = dueDateStr.split('-').map(Number);
-        const d0 = new Date(parts[0], parts[1] - 1, parts[2]);
+        const d0 = parseLocalDate(dueDateStr);
+        if (!d0) return 0;
         const diff = Math.floor((t0 - d0) / 86400000);
         return diff > 0 ? diff : 0;
       }
       function calcRemainingDays(dueDateStr) {
         const today = new Date();
         const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-        const parts = dueDateStr.split('-').map(Number);
-        const d0 = new Date(parts[0], parts[1] - 1, parts[2]);
-        return Math.floor((d0 - t0) / 86400000);
+        const d0 = parseLocalDate(dueDateStr);
+        return d0 ? Math.floor((d0 - t0) / 86400000) : 0;
       }
 
       let audioCtx = null;
@@ -727,7 +770,7 @@
           const other = db.roles.filter(r => r.name !== '住戶');
           db.roles = other.concat(data.roles);
         }
-        if (Array.isArray(data.announcements)) db.announcements = data.announcements;
+        if (Array.isArray(data.announcements)) db.announcements = data.announcements.map(a => ({ ...a, startDate: normalizeDateClient(a.startDate), endDate: normalizeDateClient(a.endDate), updatedAt: normalizeDateTimeClient(a.updatedAt) }));
         if (data.publicStats) publicStatsCache = data.publicStats;
       }
 
@@ -738,11 +781,11 @@
         if (Array.isArray(snap.accounts)) {
           db.accounts = snap.accounts.map(a => ({ ...a, passHash: a.passHash || '' }));
         }
-        if (Array.isArray(snap.books)) db.books = snap.books;
-        if (Array.isArray(snap.residents)) db.residents = snap.residents;
-        if (Array.isArray(snap.loans)) db.loans = snap.loans;
-        if (Array.isArray(snap.announcements)) db.announcements = snap.announcements;
-        if (Array.isArray(snap.logs)) db.logs = snap.logs;
+        if (Array.isArray(snap.books)) db.books = snap.books.map(b => ({ ...b, regDate: normalizeDateTimeClient(b.regDate), updatedAt: normalizeDateTimeClient(b.updatedAt) }));
+        if (Array.isArray(snap.residents)) db.residents = snap.residents.map(r => ({ ...r, suspendedUntil: normalizeDateClient(r.suspendedUntil) }));
+        if (Array.isArray(snap.loans)) db.loans = snap.loans.map(l => ({ ...l, borrowDate: normalizeDateTimeClient(l.borrowDate), dueDate: normalizeDateClient(l.dueDate), returnDate: normalizeDateTimeClient(l.returnDate), lastRenewedAt: normalizeDateTimeClient(l.lastRenewedAt) }));
+        if (Array.isArray(snap.announcements)) db.announcements = snap.announcements.map(a => ({ ...a, startDate: normalizeDateClient(a.startDate), endDate: normalizeDateClient(a.endDate), updatedAt: normalizeDateTimeClient(a.updatedAt) }));
+        if (Array.isArray(snap.logs)) db.logs = snap.logs.map(g => ({ ...g, time: normalizeDateTimeClient(g.time) }));
         if (snap.account && snap.account.id) {
           currentAccountId = snap.account.id;
           try { sessionStorage.setItem(SESSION_KEY, snap.account.id); } catch (e) {}
@@ -752,16 +795,18 @@
       function applyResidentLookup(data, pinHash) {
         if (!data || !data.resident) return null;
         if (data.params) db.params = data.params;
-        const r = { ...data.resident, rfidHashes: [] };
+        const r = { ...data.resident, suspendedUntil: normalizeDateClient(data.resident.suspendedUntil), rfidHashes: [] };
         if (pinHash) currentResidentPinHash = pinHash;
         const idx = db.residents.findIndex(x => x.unit === r.unit);
         if (idx >= 0) db.residents[idx] = { ...db.residents[idx], ...r };
         else db.residents.push(r);
         if (!currentAccountId) {
-          db.loans = Array.isArray(data.loans) ? data.loans : [];
+          const cleanLoans = Array.isArray(data.loans) ? data.loans.map(l => ({ ...l, borrowDate: normalizeDateTimeClient(l.borrowDate), dueDate: normalizeDateClient(l.dueDate), returnDate: normalizeDateTimeClient(l.returnDate), lastRenewedAt: normalizeDateTimeClient(l.lastRenewedAt) })) : [];
+          db.loans = cleanLoans;
         } else if (Array.isArray(data.loans)) {
+          const cleanLoans = data.loans.map(l => ({ ...l, borrowDate: normalizeDateTimeClient(l.borrowDate), dueDate: normalizeDateClient(l.dueDate), returnDate: normalizeDateTimeClient(l.returnDate), lastRenewedAt: normalizeDateTimeClient(l.lastRenewedAt) }));
           const otherLoans = db.loans.filter(l => l.unit !== r.unit);
-          db.loans = data.loans.concat(otherLoans);
+          db.loans = cleanLoans.concat(otherLoans);
         }
         currentResidentUnit = r.unit;
         return r;
@@ -797,7 +842,8 @@
       }
 
       function parseLocalDate(str) {
-        const parts = String(str || '').split('-').map(Number);
+        const norm = normalizeDateClient(str);
+        const parts = String(norm || '').split('-').map(Number);
         if (parts.length !== 3 || parts.some(isNaN)) return null;
         return new Date(parts[0], parts[1] - 1, parts[2]);
       }
