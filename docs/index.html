@@ -783,7 +783,10 @@
         if (snap.params) db.params = snap.params;
         if (Array.isArray(snap.roles)) db.roles = snap.roles;
         if (Array.isArray(snap.accounts)) {
-          db.accounts = snap.accounts.map(a => ({ ...a, passHash: a.passHash || '' }));
+          db.accounts = snap.accounts.map(a => ({ ...a, active: a.active !== false, passHash: a.passHash || '' }));
+        }
+        if (snap.account && snap.account.id && !db.accounts.some(a => a.id === snap.account.id)) {
+          db.accounts.push({ ...snap.account, active: true, passHash: '' });
         }
         if (Array.isArray(snap.books)) db.books = snap.books.map(b => ({ ...b, regDate: normalizeDateTimeClient(b.regDate), updatedAt: normalizeDateTimeClient(b.updatedAt) }));
         if (Array.isArray(snap.residents)) db.residents = snap.residents.map(r => ({ ...r, suspendedUntil: normalizeDateClient(r.suspendedUntil) }));
@@ -1329,7 +1332,9 @@
         const errBox = document.getElementById('loginErrorMsg');
         safeFocus(idInput);
 
+        let loginPending = false;
         const doLogin = async () => {
+          if (loginPending) return;
           const uid = idInput.value.trim();
           const pwd = passInput.value;
           if (!uid || !pwd) {
@@ -1338,6 +1343,7 @@
             return;
           }
           if (isApiMode()) {
+            loginPending = true;
             try {
               errBox.classList.add('hidden');
               const data = await apiCall('staff_login', { id: uid, passHash: sha256Hex(pwd) }, { loadingText: '驗證管理帳號...' });
@@ -1353,6 +1359,8 @@
               errBox.textContent = err.message || '帳號或密碼錯誤，請重新確認。';
               errBox.classList.remove('hidden');
               playBeep('error');
+            } finally {
+              loginPending = false;
             }
             return;
           }
@@ -1383,6 +1391,18 @@
         document.getElementById('btnLoginCancel').addEventListener('click', closeModal);
         document.getElementById('btnLoginSubmit').addEventListener('click', doLogin);
         document.getElementById('backendLoginForm').addEventListener('submit', e => { e.preventDefault(); doLogin(); });
+        idInput.addEventListener('keydown', e => {
+          if (e.key === 'Enter' && !e.isComposing) {
+            e.preventDefault();
+            if (!passInput.value) { safeFocus(passInput); } else { doLogin(); }
+          }
+        });
+        passInput.addEventListener('keydown', e => {
+          if (e.key === 'Enter' && !e.isComposing) {
+            e.preventDefault();
+            doLogin();
+          }
+        });
         document.querySelectorAll('.demo-login-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             const [u, p] = btn.dataset.demoLogin.split(':');
@@ -3324,7 +3344,7 @@
         totalRange: 'all',
         availStatus: 'all',
         sortBy: 'reg_desc',
-        pageSize: 30,
+        pageSize: 10,
         page: 1
       };
 
@@ -3369,7 +3389,7 @@
                 <div class="flex items-center gap-2">
                   <label for="bookPageSize" class="text-xs font-semibold text-slate-500 whitespace-nowrap">每頁顯示</label>
                   <select id="bookPageSize" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500">
-                    ${[30, 50, 100, 200].map(n => `<option value="${n}" ${bookManageState.pageSize === n ? 'selected' : ''}>${n} 筆</option>`).join('')}
+                    ${[10, 30, 50, 100, 200].map(n => `<option value="${n}" ${bookManageState.pageSize === n ? 'selected' : ''}>${n} 筆</option>`).join('')}
                   </select>
                 </div>
               </div>
@@ -3618,7 +3638,7 @@
           renderRows();
         });
         document.getElementById('bookPageSize').addEventListener('change', e => {
-          bookManageState.pageSize = Number(e.target.value) || 30;
+          bookManageState.pageSize = Number(e.target.value) || 10;
           bookManageState.page = 1;
           renderRows();
         });
@@ -5355,7 +5375,7 @@
 
             <!-- Audit Log -->
             <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-3">
-              <h3 class="text-lg font-bold">操作稽核日誌（最新 15 筆）</h3>
+              <h3 class="text-lg font-bold">操作稽核日誌（最新 10 筆）</h3>
               <div class="overflow-x-auto">
                 <table class="w-full min-w-[820px] text-xs sm:text-sm text-left">
                   <thead class="text-xs text-slate-500 bg-slate-50 dark:bg-slate-800/70">
@@ -5368,7 +5388,7 @@
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                    ${db.logs.slice(0, 15).map(log => `
+                    ${db.logs.slice(0, 10).map(log => `
                       <tr>
                         <td class="px-3 py-2.5 font-mono text-xs text-slate-500 whitespace-nowrap">${esc(log.time)}</td>
                         <td class="px-3 py-2.5 font-medium whitespace-nowrap">${esc(log.user)}</td>
