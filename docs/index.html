@@ -604,6 +604,8 @@
       let activeLoansViewMode = 'by_resident'; // 'by_resident' | 'by_book'
       let borrowIdMethod = 'rfid'; // 'rfid' | 'manual'
       let selectedBorrowUnit = '';
+      let lastReturnedUnit = '';
+      let lastReturnedBookTitle = '';
       let showRecentLoans = (function () {
         try {
           const v = localStorage.getItem(RECENT_LOANS_KEY);
@@ -2075,7 +2077,7 @@
                           <i data-lucide="nfc" class="w-5 h-5"></i>
                           <span>感應住戶磁卡</span>
                         </button>
-                        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                        <div class="demo-only-block flex flex-wrap items-center gap-1.5 text-xs">
                           <span class="text-slate-500">模擬感應測試：</span>
                           <button type="button" data-quick-rfid="0014829512" class="quick-rfid-btn px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-900/40 font-medium">B3-10F（正常）</button>
                           <button type="button" data-quick-rfid="0014829301" class="quick-rfid-btn px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-amber-900/40 font-medium">A1-5F（逾期）</button>
@@ -2099,14 +2101,18 @@
                     <div id="borrowResidentStatus"></div>
                   </div>
 
-                  <!-- Step 2: Scan Book ISBN -->
+                  <!-- Step 2: Scan Book ISBN (Requires Step 1 Unit First) -->
                   <div class="space-y-3">
-                    <label class="block text-sm font-bold text-slate-800 dark:text-slate-200">步驟 2：掃描或輸入書籍 ISBN</label>
+                    <div class="flex items-center justify-between gap-2">
+                      <label class="block text-sm font-bold text-slate-800 dark:text-slate-200">步驟 2：掃描或輸入書籍 ISBN</label>
+                      <span id="borrowStep2Badge" class="text-xs font-semibold px-2 py-0.5 rounded-full"></span>
+                    </div>
                     <form id="borrowScanForm" class="flex gap-2">
-                      <input id="borrowIsbnInput" type="text" placeholder="刷書背 ISBN 條碼後按 Enter..." autocomplete="off" class="scan-input flex-1 px-3 py-2 text-sm font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:border-teal-500" />
-                      <button type="submit" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shrink-0 transition">借出</button>
+                      <input id="borrowIsbnInput" type="text" placeholder="請先完成步驟 1 識別借書住戶..." autocomplete="off" class="scan-input flex-1 px-3 py-2 text-sm font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:border-teal-500 disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-slate-100 dark:disabled:bg-slate-800/60" />
+                      <button id="btnBorrowSubmit" type="submit" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shrink-0 transition disabled:opacity-45 disabled:cursor-not-allowed">借出</button>
                     </form>
-                    <div class="flex flex-wrap gap-1.5 text-xs">
+                    <p id="borrowStep2Hint" class="text-xs text-amber-600 dark:text-amber-400 font-medium hidden">須先完成「步驟 1：識別借書住戶」帶入戶號後，方可刷書辦理借出。</p>
+                    <div class="demo-only-block flex flex-wrap gap-1.5 text-xs">
                       <span class="text-slate-500 self-center">快速帶入測試書：</span>
                       ${db.books.map(b => {
                         const avail = getBookAvailableCount(b);
@@ -2126,11 +2132,13 @@
                   <input id="returnIsbnInput" type="text" placeholder="刷書背 ISBN 條碼後按 Enter..." autocomplete="off" class="scan-input flex-1 px-3 py-2 text-sm font-mono rounded-lg border border-indigo-500 dark:border-indigo-400 bg-white dark:bg-slate-800 focus:outline-none" />
                   <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shrink-0 transition">歸還</button>
                 </form>
-                <div class="flex flex-wrap gap-2 text-xs pt-1">
+                <div class="demo-only-block flex flex-wrap gap-2 text-xs pt-1">
                   <span class="text-slate-500 self-center">測試多複本還書：</span>
                   <button type="button" data-quick-ret="9789861755267" class="quick-return-isbn px-2.5 py-1 rounded-md bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-semibold">原子習慣（2 戶同時借出中 → 彈出選戶）</button>
                   <button type="button" data-quick-ret="9789864798957" class="quick-return-isbn px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-medium">晶片戰爭（1 戶借出 → 直接結案）</button>
                 </div>
+                <!-- Returned Resident Borrowing Status & Remaining Unreturned Books Panel -->
+                <div id="returnResidentPanel"></div>
               </div>
             `}
 
@@ -2217,16 +2225,40 @@
             }
           });
 
+          const syncBorrowStep2Lock = () => {
+            const isbnEl = document.getElementById('borrowIsbnInput');
+            const submitEl = document.getElementById('btnBorrowSubmit');
+            const hintEl = document.getElementById('borrowStep2Hint');
+            const badgeEl = document.getElementById('borrowStep2Badge');
+            const hasUnit = !!selectedBorrowUnit;
+            if (isbnEl) {
+              isbnEl.disabled = !hasUnit;
+              isbnEl.placeholder = hasUnit ? `為 ${selectedBorrowUnit} 刷書背 ISBN 條碼後按 Enter...` : '請先完成步驟 1 識別借書住戶...';
+            }
+            if (submitEl) submitEl.disabled = !hasUnit;
+            if (hintEl) hintEl.classList.toggle('hidden', hasUnit);
+            if (badgeEl) {
+              if (hasUnit) {
+                badgeEl.textContent = `已鎖定戶號：${selectedBorrowUnit}`;
+                badgeEl.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300';
+              } else {
+                badgeEl.textContent = '請先帶入戶號';
+                badgeEl.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300';
+              }
+            }
+          };
+
           const updateResidentBox = () => {
             const box = document.getElementById('borrowResidentStatus');
             if (!selectedBorrowUnit) {
               box.innerHTML = `
                 <div class="p-4 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-xs sm:text-sm text-slate-500 dark:text-slate-400 text-center">
                   ${borrowIdMethod === 'rfid'
-                    ? '尚未識別住戶 — 請感應住戶磁卡'
-                    : '尚未帶入住戶 — 請選擇棟別與樓層'}
+                    ? '尚未識別住戶 — 請感應住戶磁卡（須帶入戶號方可借書）'
+                    : '尚未帶入住戶 — 請選擇棟別與樓層（須帶入戶號方可借書）'}
                 </div>
               `;
+              syncBorrowStep2Lock();
               return;
             }
             const res = db.residents.find(r => r.unit === selectedBorrowUnit);
@@ -2234,6 +2266,7 @@
             const elig = getResidentBorrowEligibility(res);
             const active = getResidentActiveLoans(res.unit);
             const max = db.params.MAX_BORROW_PER_UNIT;
+            const remainQuota = Math.max(0, max - active.length);
             const overLimit = active.length >= max;
             const badgeLabel = elig.isSuspended ? elig.stateLabel : (overLimit ? '已達借書上限' : elig.stateLabel);
             const badgeClass = elig.type === 'permanent'
@@ -2241,34 +2274,72 @@
               : (elig.isSuspended || overLimit)
                 ? 'bg-amber-500 text-white'
                 : 'bg-emerald-600 text-white';
+
+            const activeTableHtml = active.length === 0
+              ? `<div class="p-3 rounded-xl bg-white/75 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/70 text-xs sm:text-sm text-slate-500 dark:text-slate-400 text-center">目前尚無借閱中書籍，尚可借閱 <strong>${remainQuota}</strong> 冊</div>`
+              : `<div class="overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-white/85 dark:bg-slate-900/75">
+                  <table class="w-full min-w-[440px] text-xs sm:text-sm text-left">
+                    <thead class="text-[11px] uppercase text-slate-500 bg-slate-100/80 dark:bg-slate-800/80">
+                      <tr>
+                        <th class="px-2.5 py-2">借閱中書名 / ISBN</th>
+                        <th class="px-2.5 py-2 whitespace-nowrap">借出日</th>
+                        <th class="px-2.5 py-2 whitespace-nowrap">應還日</th>
+                        <th class="px-2.5 py-2 text-right whitespace-nowrap">狀態</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                      ${active.map(a => {
+                        const od = calcOverdueDays(a.dueDate, a.status);
+                        const rem = calcRemainingDays(a.dueDate);
+                        const statusPill = od > 0
+                          ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">逾期 ${od} 天</span>`
+                          : rem === 0
+                            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">今日到期</span>`
+                            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">剩餘 ${rem} 天</span>`;
+                        return `
+                          <tr>
+                            <td class="px-2.5 py-2">
+                              <div class="font-bold text-slate-900 dark:text-slate-100 leading-snug">${esc(a.title)}</div>
+                              <div class="font-mono text-[11px] text-slate-400">${esc(a.isbn)}</div>
+                            </td>
+                            <td class="px-2.5 py-2 font-mono text-xs text-slate-500 whitespace-nowrap">${esc((a.borrowDate || '').slice(0, 10))}</td>
+                            <td class="px-2.5 py-2 font-mono text-xs whitespace-nowrap ${od > 0 ? 'text-rose-600 dark:text-rose-400 font-bold' : 'text-slate-600 dark:text-slate-300'}">${esc(a.dueDate)}</td>
+                            <td class="px-2.5 py-2 text-right whitespace-nowrap">${statusPill}</td>
+                          </tr>
+                        `;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>`;
+
             box.innerHTML = `
-              <div class="p-5 rounded-2xl border-2 space-y-3 ${
+              <div class="p-4 sm:p-5 rounded-2xl border-2 space-y-3 ${
                 elig.type === 'permanent'
                   ? 'bg-rose-50/90 dark:bg-rose-950/50 border-rose-500 text-rose-900 dark:text-rose-200'
                   : (elig.isSuspended || overLimit)
                     ? 'bg-amber-50 dark:bg-amber-950/30 border-amber-400 dark:border-amber-700 text-amber-900 dark:text-amber-200'
                     : 'bg-teal-50/70 dark:bg-teal-950/30 border-teal-300 dark:border-teal-700 text-slate-900 dark:text-slate-100'
               }">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                  <div class="flex flex-wrap items-center gap-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2.5">
+                  <div class="flex flex-wrap items-center gap-2">
                     <span class="text-2xl sm:text-3xl font-extrabold tracking-tight">${esc(res.unit)}</span>
-                    <span class="text-sm px-3 py-1 rounded-full font-bold ${badgeClass}">${esc(badgeLabel)}</span>
+                    <span class="text-xs sm:text-sm px-2.5 py-1 rounded-full font-bold ${badgeClass}">${esc(badgeLabel)}</span>
                   </div>
-                  <button id="btnClearBorrowUnit" type="button" class="text-sm px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold transition">換下一戶</button>
+                  <button id="btnClearBorrowUnit" type="button" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold transition">換下一戶</button>
                 </div>
 
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/80 dark:border-slate-700/80 text-base">
-                  <div class="font-medium text-slate-700 dark:text-slate-300 text-sm sm:text-base">
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/80 dark:border-slate-700/80 text-sm">
+                  <div class="font-medium text-slate-700 dark:text-slate-300">
                     已綁定磁卡：<strong class="text-slate-900 dark:text-slate-100">${(res.rfidHashes || []).length} 張</strong>
-                    ${res.note ? `<span class="mx-2 text-slate-400">｜</span>備註：<strong class="text-slate-900 dark:text-slate-100">${esc(res.note)}</strong>` : ''}
+                    ${res.note ? `<span class="mx-1.5 text-slate-400">｜</span>備註：<strong class="text-slate-900 dark:text-slate-100">${esc(res.note)}</strong>` : ''}
                   </div>
-                  <div class="text-lg font-extrabold ${overLimit ? 'text-amber-700 dark:text-amber-400' : 'text-teal-700 dark:text-teal-300'}">
-                    目前借閱：${active.length} / ${max} 冊
+                  <div class="text-base sm:text-lg font-extrabold ${overLimit ? 'text-amber-700 dark:text-amber-400' : 'text-teal-700 dark:text-teal-300'}">
+                    已借 ${active.length} / ${max} 本${!elig.isSuspended && !overLimit ? `（尚可借 ${remainQuota} 本）` : ''}
                   </div>
                 </div>
 
-                ${elig.isSuspended ? `<div class="text-sm sm:text-base font-bold pt-1">${esc(elig.reasonText)}</div>` : (overLimit ? `<div class="text-sm sm:text-base font-bold pt-1">目前已借滿 ${active.length} / ${max} 冊，請先歸還書籍後再借閱。</div>` : '')}
-                ${active.length > 0 ? `<div class="text-sm sm:text-base font-medium text-slate-700 dark:text-slate-300 pt-0.5">借閱中：${active.map(a => `<span class="font-bold text-slate-900 dark:text-slate-100">《${esc(a.title)}》</span>`).join('、')}</div>` : ''}
+                ${elig.isSuspended ? `<div class="text-xs sm:text-sm font-bold">${esc(elig.reasonText)}</div>` : (overLimit ? `<div class="text-xs sm:text-sm font-bold">目前已借滿 ${active.length} / ${max} 本，請先歸還書籍後再借閱。</div>` : '')}
+                ${activeTableHtml}
               </div>
             `;
             document.getElementById('btnClearBorrowUnit').addEventListener('click', () => {
@@ -2277,6 +2348,7 @@
               const rIn = document.getElementById('btnOpenRfidScan');
               if (rIn) safeFocus(rIn);
             });
+            syncBorrowStep2Lock();
           };
           updateResidentBox();
 
@@ -2326,7 +2398,7 @@
                     <input id="rfidPopupInput" type="password" inputmode="numeric" autocomplete="off" placeholder="等待感應中..." class="scan-input w-full px-4 py-2.5 text-center tracking-widest rounded-xl border border-teal-500/60 bg-slate-50 dark:bg-slate-800 focus:outline-none" />
                     <button type="submit" class="w-full py-2 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold transition">確認讀取</button>
                   </form>
-                  <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                  <div class="demo-only-block pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
                     <div class="text-xs text-slate-500">預覽模擬感應（不顯示內碼）：</div>
                     <div class="flex flex-wrap justify-center gap-1.5 text-xs">
                       <button type="button" data-popup-rfid="0014829512" class="popup-rfid-sim px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-900/40 font-medium">B3-10F（正常）</button>
@@ -2419,6 +2491,101 @@
         } else {
           const input = document.getElementById('returnIsbnInput');
           safeFocus(input);
+
+          const renderReturnResidentPanel = () => {
+            const panel = document.getElementById('returnResidentPanel');
+            if (!panel) return;
+            if (!lastReturnedUnit) {
+              panel.innerHTML = '';
+              return;
+            }
+            const res = db.residents.find(r => r.unit === lastReturnedUnit);
+            const active = getResidentActiveLoans(lastReturnedUnit);
+            const remCount = active.length;
+            const overdueCnt = active.filter(l => calcOverdueDays(l.dueDate, l.status) > 0).length;
+            const elig = res ? getResidentBorrowEligibility(res) : null;
+
+            const promptBannerClass = remCount === 0
+              ? 'bg-emerald-50 dark:bg-emerald-950/35 border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
+              : overdueCnt > 0
+                ? 'bg-rose-50 dark:bg-rose-950/35 border-rose-300 dark:border-rose-800 text-rose-900 dark:text-rose-200'
+                : 'bg-amber-50 dark:bg-amber-950/35 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200';
+
+            const remBadge = remCount === 0
+              ? `<span class="px-2.5 py-1 rounded-full text-xs sm:text-sm font-bold bg-emerald-600 text-white">已全數歸還完畢（0 本未還）</span>`
+              : `<span class="px-2.5 py-1 rounded-full text-xs sm:text-sm font-bold ${overdueCnt > 0 ? 'bg-rose-600' : 'bg-amber-500'} text-white">還有 ${remCount} 本尚未歸還${overdueCnt > 0 ? `（含 ${overdueCnt} 本逾期）` : ''}</span>`;
+
+            const tableHtml = remCount === 0
+              ? `<div class="p-3 rounded-xl bg-white/75 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/70 text-xs sm:text-sm text-emerald-700 dark:text-emerald-300 font-semibold text-center">${esc(lastReturnedUnit)} 目前所有書籍皆已歸還完畢。</div>`
+              : `<div class="overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-white/85 dark:bg-slate-900/75">
+                  <table class="w-full min-w-[520px] text-xs sm:text-sm text-left">
+                    <thead class="text-[11px] uppercase text-slate-500 bg-slate-100/80 dark:bg-slate-800/80">
+                      <tr>
+                        <th class="px-3 py-2">尚未歸還書名 / ISBN</th>
+                        <th class="px-3 py-2 whitespace-nowrap">借出日</th>
+                        <th class="px-3 py-2 whitespace-nowrap">應還日</th>
+                        <th class="px-3 py-2 whitespace-nowrap">狀態</th>
+                        <th class="px-3 py-2 text-right whitespace-nowrap">快捷還書</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                      ${active.map(a => {
+                        const od = calcOverdueDays(a.dueDate, a.status);
+                        const rem = calcRemainingDays(a.dueDate);
+                        const statusPill = od > 0
+                          ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">逾期 ${od} 天</span>`
+                          : rem === 0
+                            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">今日到期</span>`
+                            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">剩餘 ${rem} 天</span>`;
+                        return `
+                          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                            <td class="px-3 py-2">
+                              <div class="font-bold text-slate-900 dark:text-slate-100">${esc(a.title)}</div>
+                              <div class="font-mono text-[11px] text-slate-400">${esc(a.isbn)}</div>
+                            </td>
+                            <td class="px-3 py-2 font-mono text-xs text-slate-500 whitespace-nowrap">${esc((a.borrowDate || '').slice(0, 10))}</td>
+                            <td class="px-3 py-2 font-mono text-xs whitespace-nowrap ${od > 0 ? 'text-rose-600 dark:text-rose-400 font-bold' : 'text-slate-600 dark:text-slate-300'}">${esc(a.dueDate)}</td>
+                            <td class="px-3 py-2 whitespace-nowrap">${statusPill}</td>
+                            <td class="px-3 py-2 text-right whitespace-nowrap">
+                              <button type="button" data-inline-return="${esc(a.id)}" class="btn-inline-return px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition">標記歸還</button>
+                            </td>
+                          </tr>
+                        `;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>`;
+
+            panel.innerHTML = `
+              <div class="mt-2 p-4 sm:p-5 rounded-2xl border-2 space-y-3 ${promptBannerClass}">
+                <div class="flex flex-wrap items-center justify-between gap-2.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wide opacity-75">本次歸還戶別</span>
+                    <span class="text-2xl font-extrabold tracking-tight">${esc(lastReturnedUnit)}</span>
+                    ${remBadge}
+                  </div>
+                  <button id="btnClearReturnPanel" type="button" class="text-xs px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white/80 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-700 font-semibold transition">關閉資訊</button>
+                </div>
+                <div class="text-xs sm:text-sm space-y-1">
+                  ${lastReturnedBookTitle ? `<div>剛歸還：<strong>《${esc(lastReturnedBookTitle)}》</strong></div>` : ''}
+                  ${elig && elig.isSuspended ? `<div class="font-bold">借閱資格狀態：${esc(elig.stateLabel)} — ${esc(elig.reasonText)}</div>` : ''}
+                </div>
+                ${tableHtml}
+              </div>
+            `;
+
+            document.getElementById('btnClearReturnPanel').addEventListener('click', () => {
+              lastReturnedUnit = '';
+              lastReturnedBookTitle = '';
+              renderReturnResidentPanel();
+            });
+            panel.querySelectorAll('.btn-inline-return').forEach(btn => {
+              btn.addEventListener('click', () => completeReturn(btn.dataset.inlineReturn));
+            });
+          };
+
+          renderReturnResidentPanel();
+
           document.querySelectorAll('.quick-return-isbn').forEach(btn => {
             btn.addEventListener('click', () => {
               input.value = btn.dataset.quickRet;
@@ -2545,15 +2712,21 @@
       async function completeReturn(loanId) {
         const loan = db.loans.find(l => l.id === loanId);
         if (!loan || loan.status !== '借出中') return;
+        const returnedUnit = loan.unit;
+        const returnedTitle = loan.title;
         if (isApiMode()) {
           try {
             const data = await apiCall('return', { loanId }, { loadingText: '辦理還書作業...' });
             applyAdminSnapshot(data.snapshot);
+            lastReturnedUnit = returnedUnit;
+            lastReturnedBookTitle = returnedTitle;
+            const remAfter = getResidentActiveLoans(returnedUnit).length;
+            const remLine = remAfter > 0 ? `\n${returnedUnit} 尚有 ${remAfter} 本未歸還` : `\n${returnedUnit} 已全數歸還完畢`;
             renderApp();
             if (data.popupType === 'warn') {
-              showFeedbackPopup('warn', data.popupTitle || '還書完成（逾期停權中）', data.popupSub || '');
+              showFeedbackPopup('warn', data.popupTitle || '還書完成（逾期停權中）', (data.popupSub || '') + remLine);
             } else {
-              showSuccessOverlay(data.popupTitle || '還書完成', data.popupSub || `${loan.unit} 已歸還《${loan.title}》`);
+              showSuccessOverlay(data.popupTitle || '還書完成', (data.popupSub || `${returnedUnit} 已歸還《${returnedTitle}》`) + remLine);
             }
           } catch (err) {
             showFeedbackPopup('error', '還書失敗', err.message || '無法完成還書作業');
@@ -2582,17 +2755,25 @@
             res.suspendedUntil = formatDate(newUntil);
             res.suspendReason = `歸還《${loan.title}》逾期 ${od} 天`;
             const resumeStr = formatDate(addDays(newUntil, 1));
+            lastReturnedUnit = returnedUnit;
+            lastReturnedBookTitle = returnedTitle;
+            const remAfterOd = getResidentActiveLoans(returnedUnit).length;
+            const remLineOd = remAfterOd > 0 ? `\n${returnedUnit} 尚有 ${remAfterOd} 本未歸還` : `\n${returnedUnit} 已全數歸還完畢`;
             addLog('逾期還書停權', `${loan.unit} / ${loan.isbn}`, `歸還《${loan.title}》逾期 ${od} 天，共停權 ${res.suspendedDays} 天，預計 ${resumeStr} 恢復借閱`);
             saveState();
             renderApp();
-            showFeedbackPopup('warn', '還書完成（逾期停權中）', `${loan.unit} 已歸還《${loan.title}》\n因逾期 ${od} 天，共停權 ${res.suspendedDays} 天\n預計 ${resumeStr} 恢復借閱。`);
+            showFeedbackPopup('warn', '還書完成（逾期停權中）', `${loan.unit} 已歸還《${loan.title}》\n因逾期 ${od} 天，共停權 ${res.suspendedDays} 天\n預計 ${resumeStr} 恢復借閱。` + remLineOd);
             return;
           }
         }
 
+        lastReturnedUnit = returnedUnit;
+        lastReturnedBookTitle = returnedTitle;
+        const remAfter = getResidentActiveLoans(returnedUnit).length;
+        const remLine = remAfter > 0 ? `\n${returnedUnit} 尚有 ${remAfter} 本未歸還` : `\n${returnedUnit} 已全數歸還完畢`;
         addLog('還書', `${loan.unit} / ${loan.isbn}`, `歸還《${loan.title}》`);
         saveState();
-        showSuccessOverlay('還書完成', `${loan.unit} 已歸還《${loan.title}》`);
+        showSuccessOverlay('還書完成', `${loan.unit} 已歸還《${loan.title}》` + remLine);
         renderApp();
       }
 
