@@ -293,17 +293,17 @@
 
       const PERMISSION_DEFS = [
         { key: 'self_loan_view', label: '住戶首頁（公告與借閱）', desc: '查看公布欄與查詢個人借書狀態' },
-        { key: 'loan_operate', label: '借書／還書作業', desc: '櫃檯掃碼借書與多複本還書結案' },
-        { key: 'active_loans_view', label: '目前借出總覽', desc: '依住戶或依書籍檢視當前所有借出中圖書（僅保全與管理員）' },
-        { key: 'overdue_manage', label: '逾期清單整理', desc: '檢視逾期明細、複製催繳與匯出 CSV' },
+        { key: 'loan_operate', label: '借書／還書作業', desc: '櫃檯掃碼借書與還書' },
+        { key: 'active_loans_view', label: '目前借出總覽', desc: '依住戶或依書籍檢視當前所有借出中圖書' },
+        { key: 'overdue_manage', label: '逾期清單整理', desc: '檢視逾期明細、複製催繳文字與匯出 CSV 統計報表' },
         { key: 'suspended_manage', label: '停權清單管理', desc: '檢視停權中住戶、停權到期日與解除停權' },
-        { key: 'book_add', label: '登錄書籍（造冊）', desc: '掃碼查 Google Books API 與複本累加' },
-        { key: 'book_void', label: '作廢書籍管理', desc: '依在架數防呆作廢破損或汰舊書籍' },
+        { key: 'book_add', label: '圖書管理', desc: '新增圖書與維護圖書' },
+        { key: 'book_void', label: '圖書作廢', desc: '書籍報廢破損或汰舊書籍權限' },
         { key: 'resident_manage', label: '住戶名單管理', desc: '新增編輯住戶、查詢碼與停權控制' },
-        { key: 'rfid_manage', label: '磁卡 RFID 管理與匯入', desc: '單戶增刪磁卡內碼與批次匯入（每戶多卡）' },
+        { key: 'rfid_manage', label: '磁卡門禁卡管理與匯入', desc: '單戶增刪磁卡內碼與批次匯入' },
         { key: 'announcement_manage', label: '公布欄管理', desc: '發佈、置頂與上下架社區圖書公告' },
         { key: 'book_ranking_view', label: '借書暢銷排行榜', desc: '查看社區熱門借閱書籍排行（依 ISBN 彙總）' },
-        { key: 'resident_stats_view', label: '住戶借出統計排行', desc: '查看各戶累計借出冊數（僅供管理與保全檢視）' },
+        { key: 'resident_stats_view', label: '住戶借出統計排行', desc: '查看各戶累計借出冊數' },
         { key: 'settings_edit', label: '借書上限與參數', desc: '調整每戶借書上限、借期與停權天數' },
         { key: 'rbac_manage', label: '權限群組設定', desc: '動態定義角色群組與功能開關' }
       ];
@@ -1305,11 +1305,11 @@
             <p class="text-sm text-slate-500 dark:text-slate-400">請輸入管理人員帳號與密碼。</p>
             <div>
               <label class="block text-sm font-semibold mb-1">登入帳號</label>
-              <input id="loginAccId" type="text" autocomplete="username" placeholder="例如 admin 或 guard01" class="w-full px-3.5 py-2.5 text-sm font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500" required />
+              <input id="loginAccId" type="text" autocomplete="username" placeholder="" class="w-full px-3.5 py-2.5 text-sm font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500" required />
             </div>
             <div>
               <label class="block text-sm font-semibold mb-1">密碼 / PIN 碼</label>
-              <input id="loginAccPass" type="password" autocomplete="current-password" placeholder="請輸入密碼或值班 PIN 碼" class="w-full px-3.5 py-2.5 text-sm font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500" required />
+              <input id="loginAccPass" type="password" autocomplete="current-password" placeholder="" class="w-full px-3.5 py-2.5 text-sm font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500" required />
             </div>
             <div id="loginErrorMsg" class="hidden p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs font-semibold text-rose-700 dark:text-rose-300"></div>
             <div class="demo-only-block pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
@@ -1700,14 +1700,6 @@
                   <i data-lucide="search" class="w-5 h-5"></i>
                   <span>查詢個人借書狀態</span>
                 </button>
-              </div>
-              <div class="pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                <span>快速測試帶入：</span>
-                <button type="button" data-quick-res="A1-5F:341234" class="quick-res-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-900/40 text-slate-700 dark:text-slate-200 font-medium border border-slate-200 dark:border-slate-700">A1-5F（含逾期提醒）</button>
-                <button type="button" data-quick-res="B3-10F:234567" class="quick-res-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-900/40 text-slate-700 dark:text-slate-200 font-medium border border-slate-200 dark:border-slate-700">B3-10F（即將到期）</button>
-                <button type="button" data-quick-res="A5-3F:223456" class="quick-res-btn px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 text-amber-800 dark:text-amber-300 font-medium border border-amber-200 dark:border-amber-800">A5-3F（逾期停權中）</button>
-                <button type="button" data-quick-res="A6-2F:789012" class="quick-res-btn px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 text-rose-800 dark:text-rose-300 font-medium border border-rose-300 dark:border-rose-800">A6-2F（永久停權）</button>
-                <button type="button" data-quick-res="B6-12F:556677" class="quick-res-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-900/40 text-slate-700 dark:text-slate-200 font-medium border border-slate-200 dark:border-slate-700">B6-12F（正常無借閱）</button>
               </div>
             </form>
           `;
@@ -3348,9 +3340,9 @@
                   <div>
                     <h2 class="text-xl font-bold flex items-center gap-2">
                       <i data-lucide="scan-line" class="w-5 h-5 text-teal-600"></i>
-                      <span>ISBN 快速登錄</span>
+                      <span>新書 ISBN 快速登錄</span>
                     </h2>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">先檢查本地清冊防重複配額浪費：若 ISBN 已存在則快速累加總冊數；若為新書則直接由瀏覽器查詢 Google Books API。</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">若無法辨識的新書書籍，則需要手動建檔。</p>
                   </div>
                   <button id="btnAddNoIsbn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">＋ 無 ISBN 繪本／雜誌手動建檔</button>
                 </div>
@@ -4074,11 +4066,11 @@
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 class="text-xl font-bold">住戶管理（零個資模式：${db.residents.length} 戶 / ${totalCards} 張磁卡）</h2>
-                <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">僅儲存戶別代號，以及經 SHA-256 單向雜湊保護的圖書查詢碼（預設匯入區權人手機末 6 碼，住戶可自訂 6 碼以上英數符號）與磁卡指紋，不保存姓名或完整電話。</p>
+                <h2 class="text-xl font-bold">住戶管理（目前戶數：${db.residents.length} 戶 / ${totalCards} 張磁卡）</h2>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">請勿在此系統中留下可識別的個資資訊，避免外洩。</p>
               </div>
               <div class="flex flex-wrap gap-2">
-                <input id="resSearchInput" type="search" placeholder="搜尋戶別、備註或雜湊指紋..." class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm w-full sm:w-56" />
+                <input id="resSearchInput" type="search" placeholder="搜尋戶別、磁卡卡號..." class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm w-full sm:w-56" />
                 ${canEditRes ? `
                   <button id="btnBatchImportPins" type="button" class="px-3.5 py-2 rounded-lg bg-slate-800 dark:bg-slate-700 hover:opacity-90 text-white text-sm font-semibold inline-flex items-center gap-1.5 transition">
                     <i data-lucide="file-up" class="w-4 h-4"></i>
@@ -4834,9 +4826,9 @@
         const [curBldg, curFloor] = existing ? existing.unit.split('-') : ['A1', '1F'];
         const initPin = existing ? '' : generateRandomPin();
         openModal(
-          existing ? `編輯戶別 — ${existing.unit}` : '新增戶別（零個資）',
+          existing ? `編輯戶別 — ${existing.unit}` : '新增戶別',
           `<div class="space-y-3">
-            <div class="text-xs text-slate-500 dark:text-slate-400">零個資模式僅記錄戶別代號與單向雜湊查詢碼，請勿在備註欄位填寫住戶姓名或電話。</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">請勿在此系統中留下可識別的個資資訊，避免外洩。</div>
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-sm font-semibold mb-1">棟別</label>
@@ -5141,7 +5133,6 @@
                       <i data-lucide="bar-chart-2" class="w-5 h-5 text-indigo-500"></i>
                       <span>住戶借出統計排行</span>
                     </h2>
-                    <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-semibold">僅保全與管理員可見</span>
                   </div>
                   <div class="relative h-64">
                     <canvas id="canvasTopResidents"></canvas>
@@ -5266,9 +5257,8 @@
                   <div>
                     <h2 class="text-xl font-bold flex items-center gap-2">
                       <i data-lucide="shield-check" class="w-5 h-5 text-teal-600"></i>
-                      <span>動態權限群組設定（RBAC）</span>
+                      <span>動態權限群組設定</span>
                     </h2>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">勾選後立即生效！您可以調整「櫃檯保全」或「住戶」的功能開關，或新增自訂群組（如「圖書志工」），再從右上角切換身分即時驗證。</p>
                   </div>
                   <button id="btnAddRoleGroup" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold inline-flex items-center gap-1.5">
                     <i data-lucide="plus" class="w-4 h-4"></i>
@@ -5351,7 +5341,7 @@
                               <span class="px-2.5 py-0.5 rounded-full text-xs font-bold whitespace-nowrap ${a.active ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400'}">${a.active ? '啟用中' : '已停用'}</span>
                             </td>
                             <td class="px-3 py-3 text-right whitespace-nowrap space-x-1">
-                              <button type="button" data-edit-acc="${esc(a.id)}" class="btn-edit-acc px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">編輯／改密碼</button>
+                              <button type="button" data-edit-acc="${esc(a.id)}" class="btn-edit-acc px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">編輯／修改密碼</button>
                               <button type="button" data-toggle-acc="${esc(a.id)}" ${isSelf || a.locked ? 'disabled title="不可停用主管理員或目前登入帳號"' : ''} class="btn-toggle-acc px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${isSelf || a.locked ? 'border-slate-200 text-slate-400 cursor-not-allowed' : (a.active ? 'border-rose-300 text-rose-700 dark:border-rose-800 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40' : 'border-emerald-300 text-emerald-700 dark:border-emerald-800 dark:text-emerald-300 hover:bg-emerald-50')}">${a.active ? '停用' : '啟用'}</button>
                             </td>
                           </tr>
