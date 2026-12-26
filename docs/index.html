@@ -155,7 +155,7 @@
   <!-- App Version Footer -->
   <footer class="max-w-7xl mx-auto px-3 sm:px-6 pb-8 pt-2">
     <div class="border-t border-slate-200/80 dark:border-slate-800/80 pt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 dark:text-slate-500">
-      <span>勝旺居社區圖書系統</span>
+      <span></span>
       <span id="appVersionFooter" class="font-mono"></span>
     </div>
   </footer>
@@ -267,8 +267,8 @@
         return result;
       }
 
-      const APP_VERSION = 'v2.6.0';
-      const APP_BUILD_TIME = '2026-12-27 02:56';
+      const APP_VERSION = 'v2.6.1';
+      const APP_BUILD_TIME = '2026-12-27 03:09';
       const BUILDINGS = ['A1', 'A2', 'A3', 'A5', 'A6', 'B1', 'B2', 'B3', 'B5', 'B6', 'B7', 'B8'];
       const FLOORS = Array.from({ length: 14 }, (_, i) => (i + 1) + 'F');
 
@@ -1334,7 +1334,7 @@
             </div>
           </form>`,
           `<button type="button" id="btnLoginCancel" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-semibold">取消</button>
-           <button type="button" id="btnLoginSubmit" class="px-5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold">登入後台</button>`
+           <button type="button" id="btnLoginSubmit" class="px-5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold">登入</button>`
         );
 
         const idInput = document.getElementById('loginAccId');
@@ -1447,7 +1447,7 @@
       function renderVersionFooter() {
         const verEl = document.getElementById('appVersionFooter');
         if (verEl) {
-          verEl.textContent = `版本 ${APP_VERSION}（更新：${APP_BUILD_TIME}）｜${isApiMode() ? '雲端 API 模式' : '單機預覽模式'}`;
+          verEl.textContent = `版本 ${APP_VERSION}（更新：${APP_BUILD_TIME}）`;
         }
       }
 
@@ -5809,6 +5809,20 @@
       document.getElementById('btnModalClose').addEventListener('click', closeModal);
       document.getElementById('modalBackdrop').addEventListener('click', e => {
         if (e.target.id === 'modalBackdrop') closeModal();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape' || e.isComposing) return;
+        const fb = document.getElementById('feedbackPopup');
+        if (fb && !fb.classList.contains('hidden')) {
+          e.preventDefault();
+          closeFeedbackPopup();
+          return;
+        }
+        const mb = document.getElementById('modalBackdrop');
+        if (mb && !mb.classList.contains('hidden')) {
+          e.preventDefault();
+          closeModal();
+        }
       });
 
       const btnDismissBanner = document.getElementById('btnDismissSetupBanner');
