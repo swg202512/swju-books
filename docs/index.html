@@ -267,20 +267,56 @@
         return result;
       }
 
-      const APP_VERSION = 'v2.6.1';
-      const APP_BUILD_TIME = '2026-12-27 03:09';
+      const APP_VERSION = 'v2.6.2';
+      const APP_BUILD_TIME = '2026-12-27 23:59';
       const BUILDINGS = ['A1', 'A2', 'A3', 'A5', 'A6', 'B1', 'B2', 'B3', 'B5', 'B6', 'B7', 'B8'];
       const FLOORS = Array.from({ length: 14 }, (_, i) => (i + 1) + 'F');
 
       const RFID_HASH_SALT = 'SWJ-LIB-RFID-SALT-2026::';
-      function normalizeRfid(raw) {
+      function cleanRfidInput(raw) {
         return String(raw || '').trim().replace(/\s+/g, '').toUpperCase();
       }
-      function hashRfid(raw) {
-        const clean = normalizeRfid(raw);
+      function normalizeRfid(raw) {
+        const clean = cleanRfidInput(raw);
+        if (!clean) return '';
+        if (clean.startsWith('H:') && clean.length >= 16) return clean;
+        // 兼容 8H10D（32-bit 十進位，如 3773014727）與 6H8D（24-bit 十進位，如 14918343）
+        // 兩者低 24 位元（末 3 bytes）完全相同，統一轉為無前導零 24-bit 十進位字串
+        if (/^\d{1,10}$/.test(clean)) {
+          const num = Number(clean);
+          if (Number.isSafeInteger(num) && num >= 0 && num <= 0xFFFFFFFF) {
+            return String((num >>> 0) & 0xFFFFFF);
+          }
+        }
+        return clean;
+      }
+      function hashRfidRaw(clean) {
         if (!clean) return '';
         if (clean.startsWith('H:') && clean.length >= 16) return clean;
         return 'H:' + sha256Hex(RFID_HASH_SALT + clean).slice(0, 20).toUpperCase();
+      }
+      function hashRfid(raw) {
+        return hashRfidRaw(normalizeRfid(raw));
+      }
+      function getRfidCandidateHashes(raw) {
+        const clean = cleanRfidInput(raw);
+        if (!clean) return [];
+        if (clean.startsWith('H:') && clean.length >= 16) return [clean];
+        const forms = new Set();
+        const canonical = normalizeRfid(clean);
+        if (canonical) forms.add(canonical);
+        if (/^\d{1,10}$/.test(clean)) {
+          const num = Number(clean);
+          if (Number.isSafeInteger(num) && num >= 0 && num <= 0xFFFFFFFF) {
+            const low24 = String((num >>> 0) & 0xFFFFFF);
+            forms.add(low24);
+            forms.add(low24.padStart(8, '0'));
+            forms.add(low24.padStart(10, '0'));
+            forms.add(String(num));
+          }
+        }
+        forms.add(clean);
+        return Array.from(forms).map(hashRfidRaw).filter(Boolean);
       }
       function shortHash(h) {
         const s = String(h || '');
@@ -853,9 +889,9 @@
         return db.loans.filter(l => l.unit === unit && l.status === '借出中');
       }
       function findResidentByRfid(code) {
-        const h = hashRfid(code);
-        if (!h) return null;
-        return db.residents.find(r => Array.isArray(r.rfidHashes) && r.rfidHashes.includes(h)) || null;
+        const candidates = getRfidCandidateHashes(code);
+        if (candidates.length === 0) return null;
+        return db.residents.find(r => Array.isArray(r.rfidHashes) && candidates.some(h => r.rfidHashes.includes(h))) || null;
       }
 
       function parseLocalDate(str) {
@@ -2397,9 +2433,8 @@
             if (selectedBorrowUnit) safeFocus(input);
 
             const handleRfidLookup = (rawCode) => {
-              const code = normalizeRfid(rawCode);
-              if (!code) return;
-              const matched = findResidentByRfid(code);
+              if (!cleanRfidInput(rawCode)) return;
+              const matched = findResidentByRfid(rawCode);
               if (!matched) {
                 selectedBorrowUnit = '';
                 updateResidentBox();
@@ -4349,13 +4384,15 @@
           document.getElementById('addSingleRfidForm').addEventListener('submit', async e => {
             e.preventDefault();
             const raw = document.getElementById('singleRfidInput').value;
-            const hashes = raw.split(/[,，;\s]+/).map(hashRfid).filter(Boolean);
-            if (hashes.length === 0) return;
+            const tokens = raw.split(/[,，;\s]+/).map(s => s.trim()).filter(Boolean);
+            if (tokens.length === 0) return;
             let added = 0;
             const conflicts = [];
             const nextHashes = res.rfidHashes.slice();
-            hashes.forEach(h => {
-              const owner = findResidentByRfid(h);
+            tokens.forEach(tok => {
+              const h = hashRfid(tok);
+              if (!h) return;
+              const owner = findResidentByRfid(tok);
               if (owner) {
                 if (owner.unit !== res.unit) conflicts.push(`已屬 ${owner.unit}`);
                 return;
