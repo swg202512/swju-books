@@ -267,8 +267,8 @@
         return result;
       }
 
-      const APP_VERSION = 'v2.6.5';
-      const APP_BUILD_TIME = '2026-12-28 10:20';
+      const APP_VERSION = 'v2.6.6';
+      const APP_BUILD_TIME = '2026-12-28 21:46';
       const BUILDINGS = ['A1', 'A2', 'A3', 'A5', 'A6', 'B1', 'B2', 'B3', 'B5', 'B6', 'B7', 'B8'];
       const FLOORS = Array.from({ length: 14 }, (_, i) => (i + 1) + 'F');
 
@@ -2423,27 +2423,45 @@
                 ? 'bg-amber-500 text-white'
                 : 'bg-emerald-600 text-white';
 
+            const maxR = Math.max(0, Number(db.params.MAX_RENEW_COUNT) || 0);
+            const rDays = Math.max(1, Number(db.params.RENEW_DAYS) || 7);
+
             const activeTableHtml = active.length === 0
               ? `<div class="p-3 rounded-xl bg-white/75 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/70 text-xs sm:text-sm text-slate-500 dark:text-slate-400 text-center">目前尚無借閱中書籍，尚可借閱 <strong>${remainQuota}</strong> 冊</div>`
               : `<div class="overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-white/85 dark:bg-slate-900/75">
-                  <table class="w-full min-w-[440px] text-xs sm:text-sm text-left">
+                  <table class="w-full min-w-[540px] text-xs sm:text-sm text-left">
                     <thead class="text-[11px] uppercase text-slate-500 bg-slate-100/80 dark:bg-slate-800/80">
                       <tr>
                         <th class="px-2.5 py-2">借閱中書名 / ISBN</th>
                         <th class="px-2.5 py-2 whitespace-nowrap">借出日</th>
                         <th class="px-2.5 py-2 whitespace-nowrap">應還日</th>
                         <th class="px-2.5 py-2 text-right whitespace-nowrap">狀態</th>
+                        <th class="px-2.5 py-2 text-right whitespace-nowrap">續借</th>
                       </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
                       ${active.map(a => {
                         const od = calcOverdueDays(a.dueDate, a.status);
                         const rem = calcRemainingDays(a.dueDate);
+                        const usedR = Number(a.renewCount) || 0;
+                        const canStaffRenew = maxR > 0 && !elig.isSuspended && od === 0 && usedR < maxR;
                         const statusPill = od > 0
                           ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">逾期 ${od} 天</span>`
                           : rem === 0
                             ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">今日到期</span>`
                             : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">剩餘 ${rem} 天</span>`;
+                        let renewCell = '';
+                        if (canStaffRenew) {
+                          renewCell = `<button type="button" data-staff-renew-id="${esc(a.id)}" class="btn-staff-renew inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition whitespace-nowrap" title="延長應還日 ${rDays} 天（已續借 ${usedR}/${maxR} 次）"><i data-lucide="refresh-cw" class="w-3 h-3"></i><span>續借</span>${usedR > 0 ? `<span class="opacity-85">(${usedR}/${maxR})</span>` : ''}</button>`;
+                        } else if (maxR <= 0) {
+                          renewCell = `<span class="text-[11px] text-slate-400">未開放</span>`;
+                        } else if (elig.isSuspended) {
+                          renewCell = `<span class="text-[11px] text-amber-600 dark:text-amber-400 font-semibold">停權中</span>`;
+                        } else if (od > 0) {
+                          renewCell = `<span class="text-[11px] text-rose-600 dark:text-rose-400 font-semibold">已逾期</span>`;
+                        } else {
+                          renewCell = `<span class="text-[11px] text-slate-400">已達上限 (${usedR}/${maxR})</span>`;
+                        }
                         return `
                           <tr>
                             <td class="px-2.5 py-2">
@@ -2453,6 +2471,7 @@
                             <td class="px-2.5 py-2 font-mono text-xs text-slate-500 whitespace-nowrap">${esc((a.borrowDate || '').slice(0, 10))}</td>
                             <td class="px-2.5 py-2 font-mono text-xs whitespace-nowrap ${od > 0 ? 'text-rose-600 dark:text-rose-400 font-bold' : 'text-slate-600 dark:text-slate-300'}">${esc(a.dueDate)}</td>
                             <td class="px-2.5 py-2 text-right whitespace-nowrap">${statusPill}</td>
+                            <td class="px-2.5 py-2 text-right whitespace-nowrap">${renewCell}</td>
                           </tr>
                         `;
                       }).join('')}
@@ -2500,6 +2519,44 @@
               const rIn = document.getElementById('btnOpenRfidScan');
               if (rIn) safeFocus(rIn);
             });
+            box.querySelectorAll('.btn-staff-renew').forEach(btn => {
+              btn.addEventListener('click', async () => {
+                const loanId = btn.dataset.staffRenewId;
+                const loan = db.loans.find(l => l.id === loanId && l.status === '借出中');
+                if (!loan) { showToast('找不到該筆借閱紀錄', 'error'); return; }
+                const maxR = Math.max(0, Number(db.params.MAX_RENEW_COUNT) || 0);
+                const rDays = Math.max(1, Number(db.params.RENEW_DAYS) || 7);
+                const usedR = Number(loan.renewCount) || 0;
+                const od = calcOverdueDays(loan.dueDate, loan.status);
+                if (maxR <= 0) { showToast('目前系統設定未開放續借', 'error'); return; }
+                if (elig.isSuspended) { showToast('該戶停權中，無法辦理續借', 'error'); return; }
+                if (od > 0) { showToast('此書已逾期，無法續借，請先辦理歸還', 'error'); return; }
+                if (usedR >= maxR) { showToast(`此書已達續借上限（${maxR} 次）`, 'error'); return; }
+
+                if (isApiMode()) {
+                  try {
+                    const data = await apiCall('staff_renew', { loanId }, { loadingText: '辦理續借中...' });
+                    applyAdminSnapshot(data.snapshot);
+                    updateResidentBox();
+                    showFeedbackPopup('success', '續借完成', `${data.unit}《${data.title}》\n新應還日：${data.dueDate}（第 ${data.renewCount} / ${data.maxRenew || maxR} 次續借）`);
+                  } catch (err) {
+                    showFeedbackPopup('error', '續借失敗', err.message || '無法辦理續借，請稍後再試。');
+                  }
+                  return;
+                }
+
+                const baseDue = parseLocalDate(loan.dueDate) || new Date();
+                const nextDue = formatDate(addDays(baseDue, rDays));
+                loan.dueDate = nextDue;
+                loan.renewCount = usedR + 1;
+                loan.lastRenewedAt = formatDateTime(new Date());
+                addLog('櫃檯續借', `${loan.unit} / ${loan.isbn}`, `《${loan.title}》第 ${loan.renewCount}/${maxR} 次續借至 ${nextDue}`);
+                saveState();
+                updateResidentBox();
+                showFeedbackPopup('success', '續借完成', `${loan.unit}《${loan.title}》\n新應還日：${nextDue}（第 ${loan.renewCount} / ${maxR} 次續借）`);
+              });
+            });
+            if (typeof lucide !== 'undefined') lucide.createIcons();
             syncBorrowStep2Lock();
           };
           updateResidentBox();
