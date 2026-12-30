@@ -267,8 +267,8 @@
         return result;
       }
 
-      const APP_VERSION = 'v2.6.7';
-      const APP_BUILD_TIME = '2026-12-28 21:55';
+      const APP_VERSION = 'v2.6.8';
+      const APP_BUILD_TIME = '2026-12-30 08:45';
       const BUILDINGS = ['A1', 'A2', 'A3', 'A5', 'A6', 'B1', 'B2', 'B3', 'B5', 'B6', 'B7', 'B8'];
       const FLOORS = Array.from({ length: 14 }, (_, i) => (i + 1) + 'F');
 
@@ -2951,11 +2951,14 @@
               const od = calcOverdueDays(m.dueDate, m.status);
               return `
                 <button type="button" data-return-id="${esc(m.id)}" class="pick-return-btn w-full text-left p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-500 hover:bg-indigo-50/60 dark:hover:bg-indigo-950/30 transition flex items-center justify-between gap-3">
-                  <div>
+                  <div class="min-w-0 flex-1">
                     <div class="text-lg font-bold">${esc(m.unit)}</div>
-                    <div class="text-xs text-slate-500 mt-0.5">借出日：${esc(m.borrowDate.slice(0, 10))} ｜ 應還日：${esc(m.dueDate)}</div>
+                    <div class="text-xs text-slate-500 mt-0.5 flex flex-wrap gap-x-2.5 gap-y-0.5">
+                      <span class="whitespace-nowrap">借出日：${esc(m.borrowDate.slice(0, 10))}</span>
+                      <span class="whitespace-nowrap">應還日：${esc(m.dueDate)}</span>
+                    </div>
                   </div>
-                  <span class="px-3 py-1 rounded-full text-xs font-bold ${od > 0 ? 'bg-rose-100 text-rose-700' : 'bg-indigo-100 text-indigo-700'}">
+                  <span class="px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap shrink-0 ${od > 0 ? 'bg-rose-100 text-rose-700' : 'bg-indigo-100 text-indigo-700'}">
                     ${od > 0 ? `逾期 ${od} 天` : '選擇歸還'}
                   </span>
                 </button>
