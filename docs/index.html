@@ -81,15 +81,6 @@
     .progress-3s { transform-origin: left center; animation: shrinkBar 3s linear forwards; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    body.api-mode:not(.demo-mode) #btnResetDemo,
-    body.api-mode:not(.demo-mode) .quick-res-btn,
-    body.api-mode:not(.demo-mode) .quick-rfid-btn,
-    body.api-mode:not(.demo-mode) .popup-rfid-sim,
-    body.api-mode:not(.demo-mode) .demo-login-btn,
-    body.api-mode:not(.demo-mode) .quick-borrow-isbn,
-    body.api-mode:not(.demo-mode) .quick-return-isbn,
-    body.api-mode:not(.demo-mode) .sample-isbn-btn,
-    body.api-mode:not(.demo-mode) .demo-only-block { display: none !important; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
@@ -101,7 +92,7 @@
       <button id="brandHomeBtn" type="button" title="回到住戶首頁" class="flex items-center gap-2.5 min-w-0 text-left rounded-xl hover:opacity-85 active:scale-[0.99] transition cursor-pointer focus:outline-none">
         <img src="data:image/png;base64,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" alt="勝旺居 Logo" class="w-10 h-10 rounded-xl object-contain shrink-0 bg-white p-1 border border-slate-200 dark:border-slate-700 shadow-xs" />
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">勝旺居社區圖書系統</h1>
+          <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight truncate">勝旺居社區圖書系統</h1>
         </div>
       </button>
 
@@ -114,10 +105,6 @@
           <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
         </button>
 
-        <button id="btnResetDemo" type="button" title="重置示範資料" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">
-          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-          <span>重置資料</span>
-        </button>
       </div>
     </div>
 
@@ -126,17 +113,6 @@
       <div id="navTabs" class="max-w-7xl mx-auto px-3 sm:px-6 flex items-center gap-1 overflow-x-auto no-scrollbar py-1.5"></div>
     </nav>
   </header>
-
-  <!-- Setup Notice Banner (only visible when docs/config.js API_BASE_URL is empty) -->
-  <div id="setupBanner" class="hidden bg-amber-50 dark:bg-amber-950/50 border-b border-amber-200 dark:border-amber-800/80">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-3 text-xs sm:text-sm text-amber-900 dark:text-amber-200">
-      <div class="flex items-center gap-2 min-w-0">
-        <i data-lucide="cloud-off" class="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400"></i>
-        <span class="truncate"><strong>單機預覽模式</strong>：尚未於 <code class="font-mono bg-amber-100 dark:bg-amber-900/60 px-1 rounded">docs/config.js</code> 填入 GAS API 網址，目前資料僅存於本機瀏覽器。</span>
-      </div>
-      <button id="btnDismissSetupBanner" type="button" class="shrink-0 text-amber-700 dark:text-amber-300 hover:underline font-semibold">關閉</button>
-    </div>
-  </div>
 
   <!-- Global API Loading Overlay -->
   <div id="globalLoading" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/30 backdrop-blur-[1px]">
@@ -200,7 +176,6 @@
       // ============================================================
       // 1. Constants & Permission Definitions (GAS-Ready Data Schema)
       // ============================================================
-      const STORAGE_KEY = 'swj_library_preview_v1';
       const RESIDENT_PREF_KEY = 'swj_resident_remember_v1';
       const THEME_KEY = 'swj_library_theme_v1';
       const RECENT_LOANS_KEY = 'swj_library_show_recent_loans_v1';
@@ -267,8 +242,8 @@
         return result;
       }
 
-      const APP_VERSION = 'v2.6.8';
-      const APP_BUILD_TIME = '2026-12-30 08:45';
+      const APP_VERSION = 'v2.7.0';
+      const APP_BUILD_TIME = '2026-12-31 12:00';
       const BUILDINGS = ['A1', 'A2', 'A3', 'A5', 'A6', 'B1', 'B2', 'B3', 'B5', 'B6', 'B7', 'B8'];
       const FLOORS = Array.from({ length: 14 }, (_, i) => (i + 1) + 'F');
 
@@ -481,8 +456,7 @@
       // ============================================================
       // 3. Initial Realistic Seed Data (Demo Sandbox State)
       // ============================================================
-      function buildSeedState() {
-        const now = new Date();
+      function createEmptyDb() {
         return {
           params: {
             MAX_BORROW_PER_UNIT: 3,
@@ -492,153 +466,20 @@
             RENEW_DAYS: 7,
             RENEW_WINDOW_DAYS: 3
           },
-          roles: [
-            {
-              name: '管理員',
-              locked: true,
-              perms: {
-                self_loan_view: true,
-                loan_operate: true,
-                active_loans_view: true,
-                overdue_manage: true,
-                suspended_manage: true,
-                book_add: true,
-                book_void: true,
-                resident_manage: true,
-                rfid_manage: true,
-                announcement_manage: true,
-                book_ranking_view: true,
-                resident_stats_view: true,
-                settings_edit: true,
-                rbac_manage: true
-              }
-            },
-            {
-              name: '櫃檯保全',
-              locked: false,
-              perms: {
-                self_loan_view: false,
-                loan_operate: true,
-                active_loans_view: true,
-                overdue_manage: true,
-                suspended_manage: false,
-                book_add: false,
-                book_void: false,
-                resident_manage: false,
-                rfid_manage: false,
-                announcement_manage: false,
-                book_ranking_view: true,
-                resident_stats_view: true,
-                settings_edit: false,
-                rbac_manage: false
-              }
-            },
-            {
-              name: '住戶',
-              locked: false,
-              perms: {
-                self_loan_view: true,
-                loan_operate: false,
-                active_loans_view: false,
-                overdue_manage: false,
-                suspended_manage: false,
-                book_add: false,
-                book_void: false,
-                resident_manage: false,
-                rfid_manage: false,
-                announcement_manage: false,
-                book_ranking_view: true,
-                resident_stats_view: false,
-                settings_edit: false,
-                rbac_manage: false
-              }
-            }
-          ],
-          accounts: [
-            { id: 'admin', name: '管委會管理員', role: '管理員', passHash: sha256Hex('admin123'), active: true, locked: true },
-            { id: 'guard01', name: '早班保全（陳先生）', role: '櫃檯保全', passHash: sha256Hex('1234'), active: true, locked: false },
-            { id: 'guard02', name: '晚班保全（李先生）', role: '櫃檯保全', passHash: sha256Hex('5678'), active: true, locked: false }
-          ],
-          books: [
-            { regDate: '2026-11-05 10:15:20', isbn: '9789861755267', title: '原子習慣', year: '2019', author: '詹姆斯・克利爾', publisher: '方智', total: 3, voided: 0, updatedAt: '2026-12-10 14:20:00', voidNote: '' },
-            { regDate: '2026-11-05 10:18:42', isbn: '9789869939508', title: '致富心態', year: '2021', author: '摩根・豪瑟', publisher: '天下文化', total: 2, voided: 0, updatedAt: '2026-11-05 10:18:42', voidNote: '' },
-            { regDate: '2026-11-12 19:02:11', isbn: '9789573335030', title: '被討厭的勇氣', year: '2014', author: '岸見一郎, 古賀史健', publisher: '究竟', total: 2, voided: 1, updatedAt: '2026-12-01 09:30:00', voidNote: '2026-12-01 作廢 1 本（封面嚴重破損）' },
-            { regDate: '2026-11-20 15:40:00', isbn: '9789864798957', title: '晶片戰爭', year: '2023', author: '克里斯・米勒', publisher: '天下雜誌', total: 2, voided: 0, updatedAt: '2026-11-20 15:40:00', voidNote: '' },
-            { regDate: '2026-12-01 11:05:33', isbn: '9789571382524', title: '蛤蟆先生去看心理師', year: '2022', author: '羅伯・狄保德', publisher: '三采文化', total: 2, voided: 0, updatedAt: '2026-12-01 11:05:33', voidNote: '' },
-            { regDate: '2026-12-03 16:22:10', isbn: 'LOC-0001', title: '宮西達也霸王龍繪本精選（無 ISBN 捐贈）', year: '2020', author: '宮西達也', publisher: '小魯文化', total: 1, voided: 0, updatedAt: '2026-12-03 16:22:10', voidNote: '' }
-          ],
-          residents: [
-            { unit: 'A1-5F', pinHash: hashPin('A1-5F', '341234'), pinIsDefault: true, status: '正常', note: '', rfidHashes: ['0014829301', '0014829302', '0014829303', '0014829304', '0014829305', '0014829306', '0014829307', '0014829308'].map(hashRfid) },
-            { unit: 'A2-8F', pinHash: hashPin('A2-8F', '876543'), pinIsDefault: false, status: '正常', note: '', rfidHashes: ['0014829401', '0014829402', '0014829403', '0014829404', '0014829405', '0014829406', '0014829407', '0014829408', '0014829409'].map(hashRfid) },
-            { unit: 'B3-10F', pinHash: hashPin('B3-10F', '234567'), pinIsDefault: true, status: '正常', note: '', rfidHashes: ['0014829511', '0014829512', '0014829513', '0014829514', '0014829515', '0014829516', '0014829517', '0014829518'].map(hashRfid) },
-            { unit: 'B6-12F', pinHash: hashPin('B6-12F', '556677'), pinIsDefault: true, status: '正常', note: '', rfidHashes: ['0014829601', '0014829602', '0014829603', '0014829604', '0014829605', '0014829606', '0014829607', '0014829608'].map(hashRfid) },
-            { unit: 'A5-3F', pinHash: hashPin('A5-3F', '223456'), pinIsDefault: true, status: '正常', suspendedDays: 4, suspendedUntil: formatDate(addDays(now, 4)), suspendReason: '前次還書逾期 4 天', note: '', rfidHashes: ['0014829991', '0014829992', '0014829993', '0014829994', '0014829995', '0014829996', '0014829997', '0014829998'].map(hashRfid) },
-            { unit: 'A6-2F', pinHash: hashPin('A6-2F', '789012'), pinIsDefault: true, status: '永久停權', suspendedDays: 0, suspendedUntil: '', suspendReason: '屢次毀損館藏未賠償，經管委會決議永久停權', note: '經管委會決議永久停權', rfidHashes: ['0014829701', '0014829702', '0014829703', '0014829704', '0014829705', '0014829706', '0014829707', '0014829708'].map(hashRfid) }
-          ],
-          loans: [
-            // Multiple copies of 9789861755267 (原子習慣) borrowed by 2 different households to demo Plan A return picker!
-            { id: 'L20261201-001', unit: 'A1-5F', isbn: '9789861755267', title: '原子習慣', borrowDate: formatDateTime(addDays(now, -20)), dueDate: formatDate(addDays(now, -6)), returnDate: '', borrowBy: 'guard01', returnBy: '', status: '借出中' },
-            { id: 'L20261210-002', unit: 'B3-10F', isbn: '9789861755267', title: '原子習慣', borrowDate: formatDateTime(addDays(now, -12)), dueDate: formatDate(addDays(now, 2)), returnDate: '', borrowBy: 'guard01', returnBy: '', status: '借出中' },
-            { id: 'L20261204-003', unit: 'A1-5F', isbn: '9789869939508', title: '致富心態', borrowDate: formatDateTime(addDays(now, -18)), dueDate: formatDate(addDays(now, -4)), returnDate: '', borrowBy: 'guard01', returnBy: '', status: '借出中' },
-            { id: 'L20261215-004', unit: 'B3-10F', isbn: '9789864798957', title: '晶片戰爭', borrowDate: formatDateTime(addDays(now, -7)), dueDate: formatDate(addDays(now, 7)), returnDate: '', borrowBy: 'guard01', returnBy: '', status: '借出中' },
-            { id: 'L20261218-005', unit: 'A2-8F', isbn: '9789571382524', title: '蛤蟆先生去看心理師', borrowDate: formatDateTime(addDays(now, -4)), dueDate: formatDate(addDays(now, 10)), returnDate: '', borrowBy: 'admin', returnBy: '', status: '借出中' },
-            // Historical returned records for rankings & stats
-            { id: 'L20261110-001', unit: 'A2-8F', isbn: '9789861755267', title: '原子習慣', borrowDate: '2026-11-10 18:20:00', dueDate: '2026-11-24', returnDate: '2026-11-21 19:05:10', borrowBy: 'guard01', returnBy: 'guard01', status: '已歸還' },
-            { id: 'L20261112-002', unit: 'B6-12F', isbn: '9789861755267', title: '原子習慣', borrowDate: '2026-11-12 09:40:00', dueDate: '2026-11-26', returnDate: '2026-11-25 20:10:00', borrowBy: 'guard01', returnBy: 'guard01', status: '已歸還' },
-            { id: 'L20261115-003', unit: 'B6-12F', isbn: '9789869939508', title: '致富心態', borrowDate: '2026-11-15 14:15:00', dueDate: '2026-11-29', returnDate: '2026-11-27 17:30:00', borrowBy: 'guard01', returnBy: 'guard01', status: '已歸還' },
-            { id: 'L20261118-004', unit: 'A1-5F', isbn: '9789573335030', title: '被討厭的勇氣', borrowDate: '2026-11-18 20:00:00', dueDate: '2026-12-02', returnDate: '2026-11-30 18:45:00', borrowBy: 'guard01', returnBy: 'guard01', status: '已歸還' },
-            { id: 'L20261122-005', unit: 'B3-10F', isbn: '9789571382524', title: '蛤蟆先生去看心理師', borrowDate: '2026-11-22 11:30:00', dueDate: '2026-12-06', returnDate: '2026-12-04 10:15:00', borrowBy: 'guard01', returnBy: 'guard01', status: '已歸還' },
-            { id: 'L20261202-006', unit: 'B6-12F', isbn: 'LOC-0001', title: '宮西達也霸王龍繪本精選（無 ISBN 捐贈）', borrowDate: '2026-12-02 16:00:00', dueDate: '2026-12-16', returnDate: '2026-12-14 15:20:00', borrowBy: 'guard01', returnBy: 'guard01', status: '已歸還' }
-          ],
-          announcements: [
-            {
-              id: 'ANN-001',
-              title: '社區閱覽室開放時間與借閱規範公告',
-              content: '親愛的勝旺居住戶您好：\n\n社區一樓閱覽室開放時間為每日 08:00 至 22:00。每戶借閱上限為 3 冊，借期 14 天。請於歸還期限內攜帶書籍至一樓管理櫃檯辦理還書，共同維護社區閱讀環境。',
-              tag: '重要',
-              pinned: true,
-              startDate: '2026-11-01',
-              endDate: '',
-              status: '上架',
-              author: '管委會管理員',
-              updatedAt: '2026-12-15 09:00:00'
-            },
-            {
-              id: 'ANN-002',
-              title: '12 月新書上架暨感謝住戶愛心捐書',
-              content: '本月新增《晶片戰爭》、《蛤蟆先生去看心理師》以及兒童繪本等多冊新書，特別感謝 B6-12F 與 A2-8F 住戶熱心捐贈，歡迎大家至櫃檯借閱！',
-              tag: '新書',
-              pinned: false,
-              startDate: '2026-12-01',
-              endDate: '2027-01-31',
-              status: '上架',
-              author: '管委會管理員',
-              updatedAt: '2026-12-18 14:30:00'
-            },
-            {
-              id: 'ANN-003',
-              title: '年度閱覽室冷氣保養清潔通知',
-              content: '預計下週三上午 09:30–11:30 進行閱覽室冷氣濾網與管線清洗作業，該時段暫停內閱，櫃檯借還書服務照常運作。',
-              tag: '休館',
-              pinned: false,
-              startDate: '2026-12-18',
-              endDate: '2027-01-15',
-              status: '上架',
-              author: '管委會管理員',
-              updatedAt: '2026-12-20 10:10:00'
-            }
-          ],
-          logs: [
-            { time: '2026-12-20 10:10:00', user: '管委會管理員', action: '發佈公告', target: 'ANN-003', detail: '上架「年度閱覽室冷氣保養清潔通知」' },
-            { time: '2026-12-01 09:30:00', user: '管委會管理員', action: '作廢書籍', target: '9789573335030', detail: '《被討厭的勇氣》作廢 1 本（封面嚴重破損）' }
-          ]
+          roles: [],
+          accounts: [],
+          books: [],
+          residents: [],
+          loans: [],
+          announcements: [],
+          logs: []
         };
       }
 
       // ============================================================
       // 4. State Management (LocalStorage-backed, GAS-Ready Boundary)
       // ============================================================
-      let db = loadState();
+      let db = createEmptyDb();
       let currentAccountId = (function () {
         try { return sessionStorage.getItem(SESSION_KEY) || null; } catch (e) { return null; }
       })();
@@ -659,92 +500,8 @@
         } catch (e) { return true; }
       })();
 
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && parsed.books && parsed.roles && parsed.announcements) {
-              if (parsed.params) {
-                if (typeof parsed.params.PENALTY_DAYS_PER_OVERDUE_DAY === 'undefined') {
-                  parsed.params.PENALTY_DAYS_PER_OVERDUE_DAY = 1;
-                }
-                if (typeof parsed.params.MAX_RENEW_COUNT === 'undefined') {
-                  parsed.params.MAX_RENEW_COUNT = 3;
-                }
-                if (typeof parsed.params.RENEW_DAYS === 'undefined') {
-                  parsed.params.RENEW_DAYS = 7;
-                }
-                if (typeof parsed.params.RENEW_WINDOW_DAYS === 'undefined') {
-                  parsed.params.RENEW_WINDOW_DAYS = 3;
-                }
-              }
-              (parsed.loans || []).forEach(l => {
-                if (typeof l.renewCount === 'undefined') l.renewCount = 0;
-              });
-              (parsed.residents || []).forEach(r => {
-                delete r.name;
-                delete r.phone;
-                delete r.type;
-                if (!r.pinHash) {
-                  const legacyDemoPinMap = { 'A1-5F': '341234', 'A2-8F': '876543', 'B3-10F': '234567', 'B6-12F': '556677', 'A5-3F': '223456', 'A6-2F': '789012' };
-                  const rawLegacy = (r.pin && String(r.pin).length === 4 && legacyDemoPinMap[r.unit]) ? legacyDemoPinMap[r.unit] : (r.pin || generateRandomPin());
-                  r.pinHash = hashPin(r.unit, rawLegacy);
-                  if (typeof r.pinIsDefault === 'undefined') r.pinIsDefault = true;
-                }
-                if (typeof r.pinPrompted === 'undefined') r.pinPrompted = !r.pinIsDefault;
-                delete r.pin;
-                if (!Array.isArray(r.rfidHashes)) {
-                  r.rfidHashes = Array.isArray(r.rfids) ? r.rfids.map(hashRfid).filter(Boolean) : [];
-                } else {
-                  r.rfidHashes = r.rfidHashes.map(hashRfid).filter(Boolean);
-                }
-                r.rfidHashes = Array.from(new Set(r.rfidHashes));
-                delete r.rfids;
-                if (typeof r.suspendedUntil === 'undefined') r.suspendedUntil = '';
-                if (typeof r.suspendReason === 'undefined') r.suspendReason = '';
-                if (typeof r.suspendedDays === 'undefined') r.suspendedDays = 0;
-                if (r.status === '停權') r.status = '永久停權';
-              });
-              if (Array.isArray(parsed.accounts)) {
-                parsed.accounts = parsed.accounts.filter(a => a.id !== 'resident_guest');
-                parsed.accounts.forEach(a => {
-                  if (!a.passHash) a.passHash = sha256Hex(a.id === 'admin' ? 'admin123' : '1234');
-                  if (typeof a.locked === 'undefined') a.locked = a.id === 'admin';
-                });
-              }
-              (parsed.roles || []).forEach(role => {
-                if (!role.perms) return;
-                if (typeof role.perms.rfid_manage === 'undefined') {
-                  role.perms.rfid_manage = role.name === '管理員';
-                }
-                if (typeof role.perms.active_loans_view === 'undefined') {
-                  role.perms.active_loans_view = role.name === '管理員' || role.name === '櫃檯保全';
-                }
-                if (typeof role.perms.suspended_manage === 'undefined') {
-                  role.perms.suspended_manage = role.name === '管理員';
-                }
-                if (typeof role.perms.book_ranking_view === 'undefined') {
-                  role.perms.book_ranking_view = role.name === '管理員' || role.name === '櫃檯保全' || role.name === '住戶';
-                }
-                if (typeof role.perms.resident_stats_view === 'undefined') {
-                  role.perms.resident_stats_view = role.name === '管理員' || role.name === '櫃檯保全';
-                }
-                delete role.perms.stats_view;
-              });
-              return parsed;
-            }
-          }
-        } catch (e) { /* ignore storage errors */ }
-        return buildSeedState();
-      }
+      function saveState() {}
 
-      function saveState() {
-        if (isApiMode()) return;
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-        } catch (e) { /* ignore storage errors */ }
-      }
       // ============================================================
       // 4B. Cloud API Client (GitHub Pages -> GAS Web App JSON API)
       // ============================================================
@@ -759,12 +516,7 @@
         return String(cfg.API_BASE_URL || '').trim();
       }
       function isApiMode() {
-        const url = getApiBaseUrl();
-        return /^https:\/\/.+/.test(url);
-      }
-      function isDemoMode() {
-        const cfg = window.SWJ_CONFIG || {};
-        return !!cfg.DEMO_MODE;
+        return true;
       }
 
       let loadingDepth = 0;
@@ -1256,7 +1008,11 @@
               try { sessionStorage.removeItem(STAFF_TOKEN_KEY); } catch (e) {}
               db.books = []; db.loans = []; db.residents = []; db.logs = [];
               currentAccountId = null;
+              currentResidentUnit = '';
+              currentResidentPinHash = '';
               selectedBorrowUnit = '';
+              lastReturnedUnit = '';
+              lastReturnedBookTitle = '';
               try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
               activeTab = 'resident_home';
               try {
@@ -1361,13 +1117,6 @@
               <input id="loginAccPass" type="password" autocomplete="current-password" placeholder="" class="w-full px-3.5 py-2.5 text-sm font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500" required />
             </div>
             <div id="loginErrorMsg" class="hidden p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs font-semibold text-rose-700 dark:text-rose-300"></div>
-            <div class="demo-only-block pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
-              <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">預覽測試帳號（點選快速帶入）：</div>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" data-demo-login="admin:admin123" class="demo-login-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-900/40 border border-slate-200 dark:border-slate-700">管理員（admin / admin123）</button>
-                <button type="button" data-demo-login="guard01:1234" class="demo-login-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-900/40 border border-slate-200 dark:border-slate-700">櫃檯保全（guard01 / 1234）</button>
-              </div>
-            </div>
           </form>`,
           `<button type="button" id="btnLoginCancel" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-semibold">取消</button>
            <button type="button" id="btnLoginSubmit" class="px-5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold">登入</button>`
@@ -1494,23 +1243,29 @@
         renderNavTabs();
         const container = document.getElementById('viewContainer');
 
-        switch (activeTab) {
-          case 'resident_home': renderResidentHome(container); break;
-          case 'counter_loan': renderCounterLoan(container); break;
-          case 'active_loans': renderActiveLoansOverview(container); break;
-          case 'overdue_list': renderOverdueList(container); break;
-          case 'suspended_list': renderSuspendedList(container); break;
-          case 'book_manage': renderBookManage(container); break;
-          case 'resident_manage': renderResidentManage(container); break;
-          case 'announcement_manage': renderAnnouncementManage(container); break;
-          case 'stats_board': renderStatsBoard(container); break;
-          case 'system_rbac': renderSystemRbac(container); break;
-          default:
-            container.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-10 text-center border border-slate-200 dark:border-slate-800">
-              <p class="text-lg font-semibold text-slate-600 dark:text-slate-300">目前角色尚未開通任何功能頁籤，請由管理員於「權限與參數設定」中勾選權限。</p>
-            </div>`;
+        try {
+          switch (activeTab) {
+            case 'resident_home': renderResidentHome(container); break;
+            case 'counter_loan': renderCounterLoan(container); break;
+            case 'active_loans': renderActiveLoansOverview(container); break;
+            case 'overdue_list': renderOverdueList(container); break;
+            case 'suspended_list': renderSuspendedList(container); break;
+            case 'book_manage': renderBookManage(container); break;
+            case 'resident_manage': renderResidentManage(container); break;
+            case 'announcement_manage': renderAnnouncementManage(container); break;
+            case 'stats_board': renderStatsBoard(container); break;
+            case 'system_rbac': renderSystemRbac(container); break;
+            default:
+              container.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-10 text-center border border-slate-200 dark:border-slate-800">
+                <p class="text-lg font-semibold text-slate-600 dark:text-slate-300">目前角色尚未開通任何功能頁籤，請由管理員於「權限與參數設定」中勾選權限。</p>
+              </div>`;
+          }
+        } catch (err) {
+          console.error('renderApp error:', err);
+          container.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-sm font-semibold">畫面載入發生異常，請重新整理頁面。</div>`;
+        } finally {
+          if (typeof lucide !== 'undefined') lucide.createIcons();
         }
-        lucide.createIcons();
       }
 
       function destroyCharts() {
@@ -1622,8 +1377,13 @@
 
         // Personal loan status block
         let loanSectionHtml = '';
-        if (currentResidentUnit) {
-          const res = db.residents.find(r => r.unit === currentResidentUnit);
+        const activeResidentRec = currentResidentUnit ? db.residents.find(r => r.unit === currentResidentUnit) : null;
+        if (currentResidentUnit && !activeResidentRec) {
+          currentResidentUnit = '';
+          currentResidentPinHash = '';
+        }
+        if (activeResidentRec) {
+          const res = activeResidentRec;
           const elig = getResidentBorrowEligibility(res);
           const activeLoans = getResidentActiveLoans(currentResidentUnit);
           const historyLoans = db.loans.filter(l => l.unit === currentResidentUnit && l.status === '已歸還')
@@ -2218,13 +1978,6 @@
                           <i data-lucide="nfc" class="w-5 h-5"></i>
                           <span>感應住戶磁卡</span>
                         </button>
-                        <div class="demo-only-block flex flex-wrap items-center gap-1.5 text-xs">
-                          <span class="text-slate-500">模擬感應測試：</span>
-                          <button type="button" data-quick-rfid="0014829512" class="quick-rfid-btn px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-900/40 font-medium">B3-10F（正常）</button>
-                          <button type="button" data-quick-rfid="0014829301" class="quick-rfid-btn px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-amber-900/40 font-medium">A1-5F（逾期）</button>
-                          <button type="button" data-quick-rfid="0014829991" class="quick-rfid-btn px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-amber-900/40 font-medium">A5-3F（停權）</button>
-                          <button type="button" data-quick-rfid="0014829701" class="quick-rfid-btn px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-900/40 font-medium">A6-2F（永久停權）</button>
-                        </div>
                       </div>
                     ` : `
                       <form id="manualUnitForm" class="flex flex-wrap sm:flex-nowrap gap-2">
@@ -2260,13 +2013,6 @@
                       <button id="btnBorrowSubmit" type="submit" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shrink-0 transition disabled:opacity-45 disabled:cursor-not-allowed">借出</button>
                     </form>
                     <p id="borrowStep2Hint" class="text-xs text-amber-600 dark:text-amber-400 font-medium hidden">須先完成「步驟 1：識別借書住戶」帶入戶號後，方可刷書辦理借出。</p>
-                    <div class="demo-only-block flex flex-wrap gap-1.5 text-xs">
-                      <span class="text-slate-500 self-center">快速帶入測試書：</span>
-                      ${db.books.map(b => {
-                        const avail = getBookAvailableCount(b);
-                        return `<button type="button" data-quick-isbn="${esc(b.isbn)}" class="quick-borrow-isbn px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-900/40 font-medium">${esc(b.title.slice(0, 8))}（在架 ${avail}）</button>`;
-                      }).join('')}
-                    </div>
                   </div>
                 </div>
               </div>
@@ -2280,11 +2026,6 @@
                   <input id="returnIsbnInput" type="text" placeholder="刷書背 ISBN 條碼後按 Enter..." autocomplete="off" class="scan-input flex-1 px-3 py-2 text-sm font-mono rounded-lg border border-indigo-500 dark:border-indigo-400 bg-white dark:bg-slate-800 focus:outline-none" />
                   <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shrink-0 transition">歸還</button>
                 </form>
-                <div class="demo-only-block flex flex-wrap gap-2 text-xs pt-1">
-                  <span class="text-slate-500 self-center">測試多複本還書：</span>
-                  <button type="button" data-quick-ret="9789861755267" class="quick-return-isbn px-2.5 py-1 rounded-md bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-semibold">原子習慣（2 戶同時借出中 → 彈出選戶）</button>
-                  <button type="button" data-quick-ret="9789864798957" class="quick-return-isbn px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-medium">晶片戰爭（1 戶借出 → 直接結案）</button>
-                </div>
                 <!-- Returned Resident Borrowing Status & Remaining Unreturned Books Panel -->
                 <div id="returnResidentPanel"></div>
               </div>
@@ -2606,15 +2347,6 @@
                     <input id="rfidPopupInput" type="password" inputmode="numeric" autocomplete="off" placeholder="等待感應中..." class="scan-input w-full px-4 py-2.5 text-center tracking-widest rounded-xl border border-teal-500/60 bg-slate-50 dark:bg-slate-800 focus:outline-none" />
                     <button type="submit" class="w-full py-2 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold transition">確認讀取</button>
                   </form>
-                  <div class="demo-only-block pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
-                    <div class="text-xs text-slate-500">預覽模擬感應（不顯示內碼）：</div>
-                    <div class="flex flex-wrap justify-center gap-1.5 text-xs">
-                      <button type="button" data-popup-rfid="0014829512" class="popup-rfid-sim px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-900/40 font-medium">B3-10F（正常）</button>
-                      <button type="button" data-popup-rfid="0014829301" class="popup-rfid-sim px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-amber-900/40 font-medium">A1-5F（逾期）</button>
-                      <button type="button" data-popup-rfid="0014829991" class="popup-rfid-sim px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-amber-900/40 font-medium">A5-3F（停權）</button>
-                      <button type="button" data-popup-rfid="0014829701" class="popup-rfid-sim px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-900/40 font-medium">A6-2F（永久停權）</button>
-                    </div>
-                  </div>
                 </div>`,
                 `<button type="button" id="btnRfidPopupCancel" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-semibold">取消</button>`
               );
@@ -4000,11 +3732,6 @@
               <button id="btnBookScanSubmit" type="submit" class="px-4 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shrink-0 transition">查詢並登錄</button>
             </form>
             <div id="quickIsbnRecentMsg" class="hidden p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-emerald-700 dark:text-emerald-300"></div>
-            <div class="demo-only-block flex flex-wrap gap-2 text-xs text-slate-500 pt-1 border-t border-slate-200 dark:border-slate-800">
-              <span class="self-center">測試 ISBN：</span>
-              <button type="button" data-sample-isbn="9789861755267" class="sample-isbn-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-900/40 font-mono">9789861755267（已存在→觸發複本+1）</button>
-              <button type="button" data-sample-isbn="9789861371955" class="sample-isbn-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-900/40 font-mono">9789861371955（新書→查 Google Books）</button>
-            </div>
           </div>`,
           `<div class="w-full flex flex-wrap items-center justify-between gap-2">
             <button id="btnAddNoIsbn" type="button" class="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-xs sm:text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">＋ 無 ISBN 繪本／雜誌手動建檔</button>
@@ -5976,7 +5703,6 @@
               '新增自訂權限群組',
               `<div class="space-y-3">
                 <div><label class="block text-sm font-semibold mb-1">群組名稱 *</label><input id="newRoleName" type="text" placeholder="例如：圖書志工" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
-                <p class="text-xs text-slate-500">建立後將自動產生一組對應的預覽帳號，方便立即從右上角切換測試。</p>
               </div>`,
               `<button type="button" id="btnNrCancel" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-semibold">取消</button>
                <button type="button" id="btnNrSave" class="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">建立群組</button>`
@@ -6167,25 +5893,6 @@
         if (activeTab === 'stats_board') renderApp();
       });
 
-      document.getElementById('btnResetDemo').addEventListener('click', () => {
-        openModal(
-          '重置示範資料',
-          '<p class="text-base">確定要將本機預覽資料恢復為初始示範狀態嗎？</p>',
-          `<button type="button" id="btnResetNo" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-semibold">取消</button>
-           <button type="button" id="btnResetYes" class="px-5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">確認重置</button>`
-        );
-        document.getElementById('btnResetNo').addEventListener('click', closeModal);
-        document.getElementById('btnResetYes').addEventListener('click', () => {
-          db = buildSeedState();
-          currentResidentUnit = '';
-          saveState();
-          try { localStorage.removeItem(RESIDENT_PREF_KEY); } catch (e) {}
-          closeModal();
-          showToast('已重置為初始示範資料', 'info');
-          renderApp();
-        });
-      });
-
       document.getElementById('btnFeedbackConfirm').addEventListener('click', closeFeedbackPopup);
       document.getElementById('btnModalClose').addEventListener('click', closeModal);
       document.getElementById('modalBackdrop').addEventListener('click', e => {
@@ -6206,75 +5913,54 @@
         }
       });
 
-      const btnDismissBanner = document.getElementById('btnDismissSetupBanner');
-      if (btnDismissBanner) {
-        btnDismissBanner.addEventListener('click', () => {
-          const b = document.getElementById('setupBanner');
-          if (b) b.classList.add('hidden');
-        });
-      }
-
       async function bootApp() {
         initTheme();
-        if (isApiMode()) {
-          document.body.classList.add('api-mode');
-          if (isDemoMode()) document.body.classList.add('demo-mode');
-          // Reset local seed data so cloud data is the sole source of truth
-          db.books = [];
-          db.loans = [];
-          db.residents = [];
-          db.announcements = [];
-          db.logs = [];
-          currentAccountId = null;
-          currentResidentUnit = '';
-          renderApp();
-          try {
-            const pub = await apiCall('public_init', {}, { loadingText: '連線至社區資料庫...' });
-            applyPublicInit(pub);
+        db = createEmptyDb();
+        currentAccountId = null;
+        currentResidentUnit = '';
+        renderApp();
 
-            if (staffToken) {
-              try {
-                const snap = await apiCall('admin_snapshot', {}, { loadingText: '恢復管理工作階段...' });
-                applyAdminSnapshot(snap);
-              } catch (e) {
-                staffToken = '';
-                try { sessionStorage.removeItem(STAFF_TOKEN_KEY); } catch (err) {}
-              }
-            }
-
-            if (!currentAccountId) {
-              try {
-                const remRaw = localStorage.getItem(RESIDENT_PREF_KEY);
-                if (remRaw) {
-                  const remObj = JSON.parse(remRaw);
-                  if (remObj && remObj.unit && remObj.pinHash) {
-                    const lookup = await apiCall('resident_lookup', { unit: remObj.unit, pinHash: remObj.pinHash }, { silent: true });
-                    applyResidentLookup(lookup, remObj.pinHash);
-                  }
-                }
-              } catch (e) {}
-            }
-          } catch (err) {
-            showToast('無法連線至 Google Apps Script API：' + (err.message || ''), 'error');
-          }
-          renderApp();
-          try {
-            const sp = new URLSearchParams(window.location.search);
-            if (sp.get('mode') === 'admin' && !getCurrentAccount()) {
-              setTimeout(openLoginModal, 150);
-            }
-          } catch (e) {}
-        } else {
-          const b = document.getElementById('setupBanner');
-          if (b) b.classList.remove('hidden');
-          renderApp();
-          try {
-            const sp = new URLSearchParams(window.location.search);
-            if (sp.get('mode') === 'admin' && !getCurrentAccount()) {
-              setTimeout(openLoginModal, 150);
-            }
-          } catch (e) {}
+        if (!/^https:\/\/.+/.test(getApiBaseUrl())) {
+          showToast('尚未於 docs/config.js 設定 API 連線網址', 'error');
+          return;
         }
+
+        try {
+          const pub = await apiCall('public_init', {}, { loadingText: '連線至社區資料庫...' });
+          applyPublicInit(pub);
+
+          if (staffToken) {
+            try {
+              const snap = await apiCall('admin_snapshot', {}, { loadingText: '恢復管理工作階段...' });
+              applyAdminSnapshot(snap);
+            } catch (e) {
+              staffToken = '';
+              try { sessionStorage.removeItem(STAFF_TOKEN_KEY); } catch (err) {}
+            }
+          }
+
+          if (!currentAccountId) {
+            try {
+              const remRaw = localStorage.getItem(RESIDENT_PREF_KEY);
+              if (remRaw) {
+                const remObj = JSON.parse(remRaw);
+                if (remObj && remObj.unit && remObj.pinHash) {
+                  const lookup = await apiCall('resident_lookup', { unit: remObj.unit, pinHash: remObj.pinHash }, { silent: true });
+                  applyResidentLookup(lookup, remObj.pinHash);
+                }
+              }
+            } catch (e) {}
+          }
+        } catch (err) {
+          showToast('無法連線至 Google Apps Script API：' + (err.message || ''), 'error');
+        }
+        renderApp();
+        try {
+          const sp = new URLSearchParams(window.location.search);
+          if (sp.get('mode') === 'admin' && !getCurrentAccount()) {
+            setTimeout(openLoginModal, 150);
+          }
+        } catch (e) {}
       }
 
       bootApp();
